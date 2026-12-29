@@ -14,10 +14,10 @@ json.dump({k:v.tolist() for k,v in dict(W1=W1,b1=b1,W2=W2,b2=b2).items()}, open(
 c = lambda a: "{"+",".join(c(x) if np.ndim(x) else f"{x:.5f}f" for x in a)+"}"
 open("firmware/include/model.h","w").write(f"""#pragma once
 #include <math.h>
-const float W1[2][8]={c(W1)},B1[8]={c(b1)},W2[8][3]={c(W2)},B2[3]={c(b2)};
+const float W1[2][8]={c(W1)},BIAS1[8]={c(b1)},W2[8][3]={c(W2)},BIAS2[3]={c(b2)};
 inline int classify(float v,float i){{
-  float h[8],o[3]={{B2[0],B2[1],B2[2]}};
-  for(int j=0;j<8;j++){{h[j]=tanhf(v/12*W1[0][j]+i*4*W1[1][j]+B1[j]);for(int k=0;k<3;k++)o[k]+=h[j]*W2[j][k];}}
+  float h[8],o[3]={{BIAS2[0],BIAS2[1],BIAS2[2]}};
+  for(int j=0;j<8;j++){{h[j]=tanhf(v/12*W1[0][j]+i*4*W1[1][j]+BIAS1[j]);for(int k=0;k<3;k++)o[k]+=h[j]*W2[j][k];}}
   int m=o[1]>o[0];return o[2]>o[m]?2:m;
 }}
 """)

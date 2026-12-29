@@ -54,6 +54,7 @@ void onCmd(char*, byte* d, unsigned int n) {
 
 void setup() {
   Serial.begin(115200);
+  Serial.printf("FW v2, partition %s\n", esp_ota_get_running_partition()->label);
   for (int k = 0; k < 2; k++) pinMode(RELAY[k], OUTPUT);
   oled.begin(SSD1306_SWITCHCAPVCC, 0x3C); oled.setTextColor(SSD1306_WHITE);
   lock = xSemaphoreCreateMutex();

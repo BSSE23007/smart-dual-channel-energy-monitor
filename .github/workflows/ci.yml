@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: g++ tests/test_logic.cpp -o t && ./t
+      - run: python3 -m pip --version && g++ -std=gnu++11 -Wall tests/test_logic.cpp -o t && ./t
       - run: sh scripts/certs.sh && docker compose config -q
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
       - run: pip install platformio && pio run -d firmware

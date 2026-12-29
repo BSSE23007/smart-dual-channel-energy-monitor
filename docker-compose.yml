@@ -15,6 +15,7 @@ services:
     restart: on-failure
   influxdb:
     image: influxdb:2.7
+    ports: ["127.0.0.1:8087:8086"]
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: admin

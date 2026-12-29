@@ -1,6 +1,7 @@
 #include <cassert>
 #include <cstring>
 #include "../firmware/include/logic.h"
+#define B1 1  // same macro as Arduino: guards against the collision
 #include "../firmware/include/model.h"
 int main() {
   Chan a; step(a, 6, 4000); assert(a.on); step(a, 6, 5000); assert(!a.on && !strcmp(a.why, "over"));
