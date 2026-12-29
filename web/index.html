@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart load monitor</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f3;--fg:#132a33;--line:#9fb3ba;--ok:#08775f;--off:#b3371f}
+@media(prefers-color-scheme:dark){:root{--bg:#102027;--fg:#e4eef0;--line:#405a64;--ok:#4fd1b0;--off:#ff8a70}}
+body{margin:0 auto;max-width:720px;padding:24px;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+section{border-top:6px solid var(--ok);padding:12px 0 28px}
+section.off{border-color:var(--off)}
+.p{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums}
+button{font:inherit;padding:10px 20px;margin-right:8px;background:none;color:inherit;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+</style>
+<h1>Smart load monitor</h1>
+<p id="status">Connecting to broker…</p>
+<div id="list"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const why={manual:"Turned off by you",over:"Stopped: load too high",under:"Stopped: load too low",budget:"Stopped: total load too high"};
+for(const n of [1,2]) $("list").insertAdjacentHTML("beforeend",
+ `<section id="s${n}"><h2>Channel ${n}</h2><div class="p" id="p${n}">– W</div><p id="d${n}"></p><p id="w${n}">Waiting for data</p>
+ <button onclick="send('${n}on')">Turn on</button><button onclick="send('${n}off')">Turn off</button><button onclick="send('${n}stall')">Simulate stall</button><button onclick="send('${n}normal')">Clear fault</button></section>`);
+const client=mqtt.connect(`ws://${location.hostname}:9001`);
+const send=c=>client.publish("energy/cmd",c);
+let last=0;
+client.on("connect",()=>client.subscribe("energy/data"));
+client.on("message",(t,m)=>{
+  last=Date.now();
+  JSON.parse(m).ch.forEach((c,k)=>{const n=k+1;
+    $("p"+n).textContent=c.p.toFixed(2)+" W";
+    $("d"+n).textContent=`${c.v.toFixed(2)} V, ${c.i.toFixed(3)} A, ${c.wh.toFixed(4)} Wh. Model says: ${["normal","stall","no load"][c.ml]}`;
+    $("w"+n).textContent=c.on?"Running":why[c.why]||"Off";
+    $("s"+n).className=c.on?"":"off";});
+});
+setInterval(()=>$("status").textContent=Date.now()-last<3000?"Live data":"No data. Check the device or simulator.",1000);
+</script></html>

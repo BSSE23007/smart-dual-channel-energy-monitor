@@ -1,0 +1,35 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2.0
+    ports: ["8883:8883", "127.0.0.1:9001:9001"]
+    volumes: ["./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro", "./certs:/certs:ro"]
+  web:
+    image: nginx:1.27-alpine
+    ports: ["8080:80", "8443:443"]
+    volumes: ["./web:/usr/share/nginx/html:ro", "./broker/nginx.conf:/etc/nginx/conf.d/default.conf:ro", "./certs:/certs:ro"]
+  sim:
+    image: python:3.12-alpine
+    depends_on: [broker]
+    volumes: ["./sim:/app:ro", "./ml:/ml:ro", "./certs:/certs:ro"]
+    command: sh -c "pip install -q paho-mqtt==2.1.0 && python -u /app/sim.py"
+    restart: on-failure
+  influxdb:
+    image: influxdb:2.7
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: devpassword123
+      DOCKER_INFLUXDB_INIT_ORG: uni
+      DOCKER_INFLUXDB_INIT_BUCKET: energy
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: devtoken
+    volumes: ["influx:/var/lib/influxdb2"]
+  telegraf:
+    image: telegraf:1.32-alpine
+    depends_on: [broker, influxdb]
+    volumes: ["./cloud/telegraf.conf:/etc/telegraf/telegraf.conf:ro", "./certs:/certs:ro"]
+    restart: on-failure
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports: ["3001:3000"]
+    volumes: ["./cloud/grafana/ds:/etc/grafana/provisioning/datasources:ro", "./cloud/grafana/dash:/etc/grafana/provisioning/dashboards:ro"]
+volumes: {influx: {}}

@@ -1,0 +1,4 @@
+certs/
+firmware/include/certs.h
+.pio/
+web/fw.bin

@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: energy, options: {path: /etc/grafana/provisioning/dashboards}}

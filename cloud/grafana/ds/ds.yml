@@ -1,0 +1,3 @@
+apiVersion: 1
+datasources:
+  - {name: Influx, uid: influx, type: influxdb, url: "http://influxdb:8086", isDefault: true, jsonData: {version: Flux, organization: uni, defaultBucket: energy}, secureJsonData: {token: devtoken}}
